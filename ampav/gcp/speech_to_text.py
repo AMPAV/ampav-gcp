@@ -6,7 +6,7 @@ import time
 from typing import Any
 
 from google.api_core.client_options import ClientOptions
-from google.api_core.exceptions import NotFound
+from google.api_core.exceptions import MethodNotImplemented, NotFound
 from google.cloud.speech_v2 import SpeechClient
 from google.cloud.speech_v2.types import cloud_speech
 from google.longrunning import operations_pb2
@@ -212,7 +212,8 @@ class GcpSpeechToTextBatch(AsyncTool):
     def _delete_operation(self, job_id: str) -> None:
         try:
             self.operations_client.delete_operation(job_id)
-        except (KeyError, NotFound):
+        except (KeyError, MethodNotImplemented, NotFound):
+            # Speech V2 can expose operation lookup without DeleteOperation.
             pass
 
 

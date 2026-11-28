@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from google.api_core.exceptions import MethodNotImplemented
 from google.cloud.speech_v2.types import cloud_speech
 from google.longrunning import operations_pb2
 from google.protobuf.any_pb2 import Any as AnyMessage
@@ -173,6 +174,16 @@ class GcpSpeechToTextBatchTest(unittest.TestCase):
         self.assertEqual(output.output.words[0].speaker, "1")
         self.assertIsNone(output.output.words[0].confidence)
         self.assertEqual(self.client.transport.operations_client.deleted, [JOB_ID])
+
+    def test_unsupported_operation_deletion_does_not_hide_result(self) -> None:
+        def unavailable(name):
+            raise MethodNotImplemented("Method not found")
+
+        self.client.transport.operations_client.delete_operation = unavailable
+
+        output = self.tool.get_result(JOB_ID)
+
+        self.assertEqual(output.output.text, "Please open the door.")
 
     def test_process_returns_normalized_output(self) -> None:
         output = self.tool.process("gs://bucket/OpenDoor.wav")
